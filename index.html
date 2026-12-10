@@ -1218,14 +1218,12 @@ const CRIT = [
     'inserir o organograma presente no regimento aprovado pelo Consun, identificado como figura'],
   ['B2', '2 Organização administrativa', 'Organograma', 'Foi inserida a fonte da figura do organograma, com a resolução de aprovação?', '2.1 Fonte da figura do organograma (p. 10)', 1,
     'registrar na fonte da figura do organograma a resolução que aprovou a estrutura organizacional'],
-  ['B3', '2 Organização administrativa', 'Criação de Subunidades', 'Foi inserida a Tabela 1 (Alteração na Estrutura Organizacional) e a fonte, ou declarado que não houve previsão de alteração da estrutura?', '2.2 Criação de Subunidades, Tabela 1 (p. 10 e 11)', 2,
-    'inserir a Tabela 1 com a fonte, ou declarar que não houve previsão de alteração da estrutura organizacional da unidade'],
+  ['B3', '2 Organização administrativa', 'Criação de Subunidades', 'Foi inserida a Tabela 1 (Alteração na Estrutura Organizacional) conforme orientações?', '2.2 Criação de Subunidades, Tabela 1 (p. 10 e 11)', 2,
+    'inserir a Tabela 1 (Alteração na Estrutura Organizacional) conforme as orientações do Guia, identificada e com a fonte'],
   ['B7', '2 Organização administrativa', 'Criação de Subunidades', 'Foram preenchidos os dados da Tabela 1 (nome da subunidade, previsto no PDU, data de criação e nº da resolução do Consun)?', '2.2 Criação de Subunidades, Tabela 1 (p. 10 e 11)', 2,
     'preencher todas as colunas da Tabela 1 para cada subunidade criada, sem deixar campos do template'],
-  ['B8', '2 Organização administrativa', 'Criação de Subunidades', 'Foram relatadas as dificuldades que impediram a criação das subunidades previstas no PDU?', '2.2 Criação de Subunidades (p. 11)', 2,
-    'relatar as dificuldades que impediram a criação das subunidades previstas no PDU'],
-  ['B9', '2 Organização administrativa', 'Criação de Subunidades', 'Foi justificada a criação das subunidades não previstas no PDU?', '2.2 Criação de Subunidades (p. 11)', 2,
-    'justificar a criação das subunidades que não estavam previstas no PDU'],
+  ['B8', '2 Organização administrativa', 'Criação de Subunidades', 'Foram relatadas as dificuldades que impediram a criação das subunidades previstas no PDU e foi justificada a criação das subunidades não previstas no PDU ou declarado que não houve previsão de alteração da estrutura?', '2.2 Criação de Subunidades (p. 10 e 11)', 2,
+    'relatar as dificuldades que impediram a criação das subunidades previstas no PDU e justificar a criação das não previstas, ou declarar que não houve previsão de alteração da estrutura organizacional'],
   ['B4', '2 Organização administrativa', 'Competências da Unidade e Subunidades', 'A unidade apresentou sua finalidade e composição ou inseriu o link da normativa com as atribuições?', '2.3 Competências da Unidade e Subunidades (p. 11)', 1,
     'resumir a finalidade e a composição da unidade ou incluir o link da normativa com as atribuições'],
   ['B5', '2 Organização administrativa', 'Dirigentes da Unidade', 'Houve a inserção do Quadro 1 (informações dos dirigentes por subunidade)?', '2.4 Dirigentes da Unidade, Quadro 1 (p. 11)', 2,
@@ -1808,7 +1806,7 @@ function avaliarCriterios(D) {
     const bf = D.B.find(b => b.sec !== 'indice' && /(^|\s)fonte\s*:?/.test(b.n) && (b.sec === 'org' || (c && b.i > c.i && b.i <= c.i + 6)));
     set('B2', norma ? 1 : (temFonte ? 0.5 : 0), bf || c || s.head, norma ? 'fonte cita a normativa de aprovação' : (temFonte ? 'há fonte, mas sem a resolução de aprovação' : (fonteModelo ? 'fonte deixada com o campo-modelo do template' : 'sem fonte na figura do organograma')));
   }
-  // B3, B7, B8, B9 · criação de subunidades (item 2.2): a Tabela 1, os dados dela, as dificuldades e a justificativa
+  // B3, B7, B8 · criação de subunidades (item 2.2): a Tabela 1, os dados dela, e o relato (dificuldades e justificativa) ou a declaração
   {
     const decl = D.achaBloco(/nao houve (previsao de )?(alteracao|criacao)( (da|na) estrutura( organizacional)?| de (novas )?subunidades)|nao (houve|ocorreu|ocorreram) (a )?criacao de (novas )?subunidades|nao foram criadas (novas )?subunidades/, b => b.sec !== 'indice');
     const c = D.melhorCap('T_sub');
@@ -1845,21 +1843,20 @@ function avaliarCriterios(D) {
     const pars = s.bs.filter(b => !tab.includes(b) && b !== (c && D.B[c.i]) && b.n.length >= 60 && !ehModelo(b) && !(PH_RE.lastIndex = 0, PH_RE.test(b.n)));
     const ptxt = pars.map(b => b.n).join(' ');
     const soModelo = s.bs.some(b => !tab.includes(b) && (PH_RE.lastIndex = 0, PH_RE.test(b.n))) && !pars.length;
-    // B8 · dificuldades que impediram a criação das previstas (ou a informação de que as previstas foram criadas)
-    const dif = pars.find(b => /dificuldade|impedi|entrave|obstacul|restri|nao foi possivel|nao (foi|foram) criad|aguard|tramit|pendente|ainda nao/.test(b.n));
-    const todas = pars.find(b => /(todas|toda) as? subunidades? previstas?|conforme (o )?previsto|prevista[s]? no pdu (foi|foram) criad/.test(b.n));
-    let v8 = 0, i8 = soModelo ? 'só o campo-modelo do template, sem relato' : 'sem relato das dificuldades que impediram a criação de subunidades';
-    if (decl && !c) { v8 = 1; i8 = 'declaração de que não houve previsão (nada a relatar)'; }
-    else if (dif) { v8 = 1; i8 = 'relata as dificuldades na criação das subunidades'; }
-    else if (todas) { v8 = 1; i8 = 'informa que as subunidades previstas foram criadas'; }
-    set('B8', v8, dif || todas || decl || s.head, i8);
-    // B9 · justificativa das não previstas: só se aplica quando a Tabela 1 tem subunidade "Não" prevista no PDU
+    // B8 · dificuldades das previstas e justificativa das não previstas, ou a declaração de que não houve previsão.
+    // A justificativa só é cobrada quando a Tabela 1 tem subunidade marcada "Não" em "Previsto no PDU".
+    const dif = pars.find(b => /dificuldade|impedi|entrave|obstacul|restri|nao foi possivel|nao (foi|foram) criad|aguard|tramit|pendente|ainda nao/.test(b.n))
+      || pars.find(b => /(todas|toda) as? subunidades? previstas?|conforme (o )?previsto|prevista[s]? no pdu (foi|foram) criad/.test(b.n));
     const naoPrevista = colPrev ? colPrev.some(t => valorSN(t) && /^nao\b/.test(t)) : /\bnao\b/.test(tn);
-    if (!naoPrevista) set('B9', null, c || decl, decl && !c ? 'não houve criação de subunidades: nada a justificar' : 'nenhuma subunidade não prevista no PDU identificada na Tabela 1', { ausente: true });
-    else {
-      const just = pars.find(b => /justific|necessidade|demanda|em razao|devido|motivo|para atender|em funcao|surgiu|exigencia/.test(b.n));
-      set('B9', just ? 1 : 0, just || c, just ? 'justifica a criação das subunidades não previstas' : 'subunidade criada fora do PDU sem justificativa');
-    }
+    const just = naoPrevista ? pars.find(b => /justific|necessidade|demanda|em razao|devido|motivo|para atender|em funcao|surgiu|exigencia/.test(b.n)) : null;
+    let v8 = 0, i8;
+    if (decl && !c) { v8 = 1; i8 = 'declara que não houve previsão de alteração da estrutura'; }
+    else if (dif && (!naoPrevista || just)) { v8 = 1; i8 = naoPrevista ? 'relata as dificuldades e justifica as subunidades não previstas' : 'relata as dificuldades (não há subunidade não prevista a justificar)'; }
+    else if (dif) { v8 = 0.5; i8 = 'relata as dificuldades, mas não justifica a subunidade criada fora do PDU'; }
+    else if (just) { v8 = 0.5; i8 = 'justifica as não previstas, mas sem relato das dificuldades das previstas'; }
+    else if (soModelo) i8 = 'só o campo-modelo do template, sem relato';
+    else i8 = naoPrevista ? 'sem relato das dificuldades nem justificativa das não previstas' : 'sem relato das dificuldades que impediram a criação de subunidades';
+    set('B8', v8, dif || just || decl || s.head, i8);
   }
   // B4 · competências
   {
@@ -2421,7 +2418,9 @@ function fraseRegra(cod, info) {
   if (s === 'Tabela 1 sem dados') return 'A Tabela 1 está sem os dados das subunidades criadas.';
   if (s === 'só o campo-modelo do template, sem relato') return 'O texto do item 2.2 ficou com o texto-modelo do template, sem o relato das dificuldades na criação das subunidades.';
   if (s === 'sem relato das dificuldades que impediram a criação de subunidades') return 'Não há relato das dificuldades que impediram a criação das subunidades previstas no PDU, nem a informação de que todas foram criadas.';
-  if (s === 'subunidade criada fora do PDU sem justificativa') return 'A Tabela 1 tem subunidade criada sem previsão no PDU, mas não há justificativa para a sua criação.';
+  if (s === 'relata as dificuldades, mas não justifica a subunidade criada fora do PDU') return 'Há o relato das dificuldades, mas falta a justificativa da subunidade criada sem previsão no PDU.';
+  if (s === 'justifica as não previstas, mas sem relato das dificuldades das previstas') return 'A criação das subunidades não previstas foi justificada, mas não há relato das dificuldades que impediram a criação das previstas, nem a informação de que todas foram criadas.';
+  if (s === 'sem relato das dificuldades nem justificativa das não previstas') return 'Não há relato das dificuldades que impediram a criação das subunidades previstas no PDU, nem a justificativa da subunidade criada sem previsão no PDU.';
   if (s === 'seção sem conteúdo') return 'A seção está no relatório, mas sem conteúdo.';
   if (s === 'atribuições descritas, sem o link da normativa') return 'As atribuições das subunidades estão descritas, mas sem o link ou a referência da normativa.';
   if (s === 'só o link/normativa, sem descrever as atribuições') return 'Há só o link ou a referência da normativa, sem a descrição das principais atribuições das subunidades.';
